@@ -3,7 +3,9 @@
 Simulates a home battery (5–50 kWh) on a year of 15‑minute Nordpool spot prices
 (Dec 2025 – Nov 2026, SE1–SE4) for a household using 25,000 kWh/year (~100 kWh/day in winter).
 
-Report: https://claude.ai/artifact/LpeNdHCUMrw4A7kduH2SSr
+Reports:
+- Savings by size: https://claude.ai/artifact/LpeNdHCUMrw4A7kduH2SSr
+- How the saving happens (SE3, Swedish): https://claude.ai/artifact/YRejLPzCaBQkaQ2Qex3ukR
 
 ## Run
 
@@ -14,6 +16,7 @@ cd battery
 ../.venv/bin/python fetch_weather.py        # temperatures -> data/temperature.csv
 ../.venv/bin/python run_analysis.py         # simulation sweep -> out/
 ../.venv/bin/python build_report_data.py    # economics + report data -> out/report/
+../.venv/bin/python build_flow_report.py    # charge/use/price breakdown -> out/flow/
 ```
 
 ## Model

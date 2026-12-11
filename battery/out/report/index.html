@@ -1,0 +1,405 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="freeform">
+<style>
+.bt { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: 1100px; }
+.bt h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+.bt h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.bt .lede { font-size: var(--cds-font-size-body); line-height: 1.55; margin: 0 0 var(--cds-gap-md); max-width: 75ch; }
+.bt .sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); line-height: 1.45; }
+.bt .bar { display: flex; gap: var(--cds-gap-sm); align-items: center; flex-wrap: wrap; margin: 0 0 var(--cds-gap-lg); }
+.bt .bar label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.bt .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-lg); }
+.bt .card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.bt .tile .lab { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-xs); }
+.bt .tile .num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bt .tile .note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+.bt .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--cds-gap-md); margin-bottom: var(--cds-gap-md); }
+@media (max-width: 520px) { .bt .grid2 { grid-template-columns: 1fr; } }
+.bt .chart { position: relative; min-height: 280px; }
+.bt .chart svg { display: block; width: 100%; overflow: visible; }
+.bt .chart .axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.bt .chart .axis path, .bt .chart .axis line { stroke: var(--cds-chart-axis); }
+.bt .chart .gridl line { stroke: var(--cds-chart-grid); }
+.bt .chart .gridl path { display: none; }
+.bt .reflab { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+.bt .legend { display: flex; gap: var(--cds-gap-md); flex-wrap: wrap; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+.bt .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.bt .tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 9px; font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 3; }
+.bt .tip .t { color: var(--cds-text-secondary); margin-bottom: 2px; }
+.bt .tablewrap { overflow-x: auto; }
+.bt table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.bt th, .bt td { padding: 6px 8px; text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.bt th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); vertical-align: bottom; white-space: normal; }
+.bt th:first-child, .bt td:first-child { text-align: left; }
+.bt td.good { color: var(--color-ok); }
+.bt td.bad { color: var(--color-bad); }
+.bt .err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+.bt details { margin-top: var(--cds-gap-lg); }
+.bt details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+.bt details li { margin-bottom: 4px; line-height: 1.45; }
+.bt .section { margin-bottom: var(--cds-gap-md); }
+</style>
+
+<div class="bt">
+  <h1 id="title">Home battery: what would it have saved over the last 12 months?</h1>
+  <p class="lede" id="takeaway" data-read lang="en">In <b data-draw="t-area">—</b>, a battery controlled optimally against 15-minute spot prices (Dec 2025 – Nov 2026) would have saved <b data-draw="t-s10" data-source="sizes" data-field="saving">—</b> SEK/year at 10 kWh, <b data-draw="t-s20" data-source="sizes" data-field="saving">—</b> SEK at 20 kWh and <b data-draw="t-s50" data-source="sizes" data-field="saving">—</b> SEK at 50 kWh. Savings flatten quickly with size: the step from 45 to 50 kWh adds only <b data-draw="t-m50" data-source="sizes" data-field="marginal_saving_per_kwh">—</b> SEK per kWh per year, against <b data-draw="t-m10" data-source="sizes" data-field="marginal_saving_per_kwh">—</b> SEK for the step from 5 to 10 kWh. <span data-draw="t-verdict"></span></p>
+
+  <div class="bar">
+    <label for="area-sel">Price area</label>
+    <select class="dash-select" id="area-sel" aria-label="Price area">
+      <option value="SE1">SE1 – Luleå</option>
+      <option value="SE2">SE2 – Sundsvall</option>
+      <option value="SE3" selected>SE3 – Stockholm</option>
+      <option value="SE4">SE4 – Malmö</option>
+    </select>
+    <span class="sub" style="margin:0">Household: 25,000 kWh/year, ~100 kWh/day in winter. Controller: use at home + sell surplus.</span>
+  </div>
+
+  <div class="tiles">
+    <div class="card tile" id="kpi-base" data-embeddable>
+      <div class="lab">Electricity cost without battery, per year</div>
+      <div class="num"><span data-draw="k-base" data-source="sizes" data-field="baseline_cost">—</span> SEK</div>
+      <div class="note">Spot + grid fee + energy tax + VAT</div>
+    </div>
+    <div class="card tile" id="kpi-10" data-embeddable>
+      <div class="lab">Saving per year, 10 kWh / 5 kW</div>
+      <div class="num"><span data-draw="k-s10" data-source="sizes" data-field="saving">—</span> SEK</div>
+      <div class="note"><span data-draw="k-p10" data-source="sizes" data-field="saving_pct">—</span> % of the bill</div>
+    </div>
+    <div class="card tile" id="kpi-20" data-embeddable>
+      <div class="lab">Saving per year, 20 kWh / 10 kW</div>
+      <div class="num"><span data-draw="k-s20" data-source="sizes" data-field="saving">—</span> SEK</div>
+      <div class="note"><span data-draw="k-p20" data-source="sizes" data-field="saving_pct">—</span> % of the bill</div>
+    </div>
+    <div class="card tile" id="kpi-50" data-embeddable>
+      <div class="lab">Saving per year, 50 kWh / 12 kW</div>
+      <div class="num"><span data-draw="k-s50" data-source="sizes" data-field="saving">—</span> SEK</div>
+      <div class="note"><span data-draw="k-p50" data-source="sizes" data-field="saving_pct">—</span> % of the bill</div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" id="curve-card" data-embeddable>
+      <h2>Annual saving by battery size</h2>
+      <p class="sub">Each extra kWh adds less: the cheapest night and midday hours are already used by the first kWh.</p>
+      <div class="legend">
+        <span><i class="sw" data-i="0"></i>Use at home + sell surplus</span>
+        <span><i class="sw" data-i="1"></i>Use at home only</span>
+        <span><i class="sw" data-i="2"></i>Perfect load forecast (SE3 only, upper bound)</span>
+      </div>
+      <div class="chart" data-draw="curve" data-source="sizes"></div>
+    </div>
+    <div class="card" id="breakeven-card" data-embeddable>
+      <h2>Break-even installed price per kWh</h2>
+      <p class="sub">The most you can pay per installed kWh and still get your money back over 15 years (3 % discount rate, savings fading 1.5 %/year). Typical market price today is roughly 7,000 SEK/kWh, about half with the 50 % green tech deduction.</p>
+      <div class="chart" data-draw="breakeven" data-source="sizes"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card" id="hourly-card" data-embeddable>
+      <h2>How a 20 kWh battery runs in a typical SE3 day</h2>
+      <p class="sub">It cycles twice: charging at night for the morning peak, then again around midday, when solar pushes prices down, for the evening peak. Averages over the year.</p>
+      <div class="legend">
+        <span><i class="sw" data-i="0"></i>Charge (kWh/day)</span>
+        <span><i class="sw" data-i="1"></i>Discharge (kWh/day)</span>
+        <span><i class="sw" data-i="2"></i>Average spot price (SEK/kWh, right axis)</span>
+      </div>
+      <div class="chart" data-draw="hourly" data-source="hourly"></div>
+    </div>
+    <div class="card" id="monthly-card" data-embeddable>
+      <h2>Saving per month, SE3, use at home only</h2>
+      <p class="sub">The value is spread over the whole year. Price swings within each day, not the cold weather, drive it.</p>
+      <div class="legend">
+        <span><i class="sw" data-i="0"></i>10 kWh</span>
+        <span><i class="sw" data-i="1"></i>20 kWh</span>
+        <span><i class="sw" data-i="2"></i>30 kWh</span>
+      </div>
+      <div class="chart" data-draw="monthly" data-source="monthly"></div>
+    </div>
+  </div>
+
+  <div class="card section" id="size-table" data-embeddable>
+    <h2>All sizes in the selected price area</h2>
+    <p class="sub">Use at home + sell surplus. Payback = installed price ÷ annual saving (simple, no discounting). Battery power is 0.5 C, from 5 kW up to 12 kW.</p>
+    <div class="tablewrap">
+      <table data-source="sizes" data-row-key="area,scenario,capacity_kwh">
+        <thead><tr>
+          <th data-field="capacity_kwh">Size (kWh)</th>
+          <th data-field="power_kw">Power (kW)</th>
+          <th data-field="saving">Saving (SEK/yr)</th>
+          <th data-field="saving_pct">% of bill</th>
+          <th data-field="marginal_saving_per_kwh">Last 5 kWh earn (SEK/kWh/yr)</th>
+          <th data-field="full_cycles">Full cycles / yr</th>
+          <th data-field="years_to_10000_cycles">Years to 10,000 cycles</th>
+          <th data-field="breakeven_price_per_kwh">Break-even (SEK/kWh)</th>
+          <th data-field="payback_p3500">Payback @3,500 SEK/kWh (yrs)</th>
+          <th data-field="payback_p7000">Payback @7,000 SEK/kWh (yrs)</th>
+        </tr></thead>
+        <tbody data-draw="size-rows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <details id="method">
+    <summary>How this was calculated, and what it leaves out</summary>
+    <ul>
+      <li><b>Prices:</b> all 35,040 Nordpool day-ahead 15-minute prices for 1 Dec 2025 – 30 Nov 2026 per price area (elprisetjustnu.se).</li>
+      <li><b>Your consumption:</b> 25,000 kWh/year, calibrated to ~100 kWh/day in Dec–Feb. Hourly shape = a fixed household profile (~36 kWh/day) plus heating driven by actual hourly Stockholm temperatures over the same period, so cold snaps hit both load and prices at the same time.</li>
+      <li><b>Buy price:</b> (spot + 0.06 retail markup + 0.30 grid transfer fee + energy tax 0.439 (2025) / 0.360 (2026)) × 1.25 VAT. <b>Sell price:</b> spot + 0.05 SEK grid benefit. The 60 öre tax reduction on export ended 1 Jan 2026, so selling battery power is rarely worth it: you buy at spot + ~0.95 SEK and sell at spot.</li>
+      <li><b>Battery:</b> 90 % usable (5–95 %), 95 % efficiency each way (~90 % round trip), 0.5 C power capped at 12 kW, 17 kW main fuse. A 0.10 SEK/kWh wear cost stops it cycling for tiny price gaps.</li>
+      <li><b>Control:</b> realistic, not hindsight. Every day at 13:00, when tomorrow's prices are published, it plans until midnight tomorrow with an imperfect load forecast (±15 % hourly error), then follows actual load when discharging. A perfect forecast would add only ~4 %.</li>
+      <li><b>Lifetime:</b> 10,000 cycles is not the limit. Even a 10 kWh battery doing 2 cycles a day lasts ~20 years by cycles, so calendar ageing (~15 years) decides.</li>
+      <li><b>Not included:</b> (1) power tariffs (effekttariff), which can add value by cutting peaks, or cost money if night charging sets a new peak; (2) selling grid-balancing services (FCR/FFR) through an aggregator, which can add a few thousand SEK/year but has fallen sharply since 2023; (3) solar panels; (4) backup power value. The 50 % green tech deduction usually needs the battery to store your own solar power.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.BT = window.BT || { area: 'SE3' };
+(function () {
+  const BT = window.BT;
+  const nf = d3.format(',.0f');
+  const nf1 = d3.format(',.1f');
+  BT.nf = nf; BT.nf1 = nf1;
+  BT.row = (area, scen, cap) => {
+    const d = dash.data('sizes');
+    if (d.status !== 'ok') return null;
+    return d.data.find(r => r.area === area && r.scenario === scen && +r.capacity_kwh === cap) || null;
+  };
+  BT.color = i => dash.colors[i % dash.colors.length];
+  BT.tip = (box) => {
+    let t = box.querySelector(':scope > .tip');
+    if (!t) { t = document.createElement('div'); t.className = 'tip'; t.hidden = true; box.appendChild(t); }
+    return {
+      show(ev, title, lines) {
+        t.replaceChildren();
+        const h = document.createElement('div'); h.className = 't'; h.textContent = title; t.appendChild(h);
+        lines.forEach(l => { const d = document.createElement('div'); d.textContent = l; t.appendChild(d); });
+        t.hidden = false;
+        const r = box.getBoundingClientRect();
+        let x = ev.clientX - r.left + 12, y = ev.clientY - r.top + 12;
+        if (x + t.offsetWidth > r.width) x = ev.clientX - r.left - t.offsetWidth - 12;
+        t.style.left = Math.max(0, x) + 'px'; t.style.top = y + 'px';
+      },
+      hide() { t.hidden = true; }
+    };
+  };
+  BT.fail = (el, d) => {
+    el.replaceChildren();
+    if (d.status === 'error') { const p = document.createElement('p'); p.className = 'err'; p.textContent = 'This chart could not load its data.'; el.appendChild(p); }
+    else el.textContent = '—';
+  };
+  // measure label widths for margins
+  BT.textW = (svg, strs) => {
+    const t = svg.append('text').attr('class', 'reflab');
+    let w = 0; strs.forEach(s => { t.text(s); w = Math.max(w, t.node().getComputedTextLength()); });
+    t.remove(); return w;
+  };
+})();
+
+// legend swatches take the series colours
+document.querySelectorAll('.bt .sw').forEach(i => { i.style.background = window.BT.color(+i.getAttribute('data-i')); });
+// area selector (control in HTML; script listens and redraws)
+document.querySelectorAll('#area-sel').forEach(sel => {
+  sel.value = window.BT.area;
+  sel.addEventListener('change', () => {
+    window.BT.area = sel.value;
+    ['t-area','t-s10','t-s20','t-s50','t-m50','t-m10','t-verdict','k-base','k-s10','k-s20','k-s50','k-p10','k-p20','k-p50','curve','breakeven','size-rows'].forEach(n => dash.draw(n));
+  });
+});
+</script>
+
+<script>
+(function () {
+  const BT = window.BT, S = 'self_use_export';
+  const where = (cap) => `area=${BT.area}&scenario=${S}&capacity_kwh=${cap}`;
+  const num = (name, cap, field, f) => dash.draw(name, el => {
+    const r = BT.row(BT.area, S, cap);
+    el.setAttribute('data-where', where(cap));
+    el.classList.remove('dash-skeleton');
+    el.textContent = r ? f(r[field]) : '—';
+  });
+  dash.draw('t-area', el => { el.textContent = BT.area; });
+  num('t-s10', 10, 'saving', BT.nf); num('t-s20', 20, 'saving', BT.nf); num('t-s50', 50, 'saving', BT.nf);
+  num('t-m50', 50, 'marginal_saving_per_kwh', BT.nf); num('t-m10', 10, 'marginal_saving_per_kwh', BT.nf);
+  num('k-base', 10, 'baseline_cost', BT.nf);
+  num('k-s10', 10, 'saving', BT.nf); num('k-s20', 20, 'saving', BT.nf); num('k-s50', 50, 'saving', BT.nf);
+  num('k-p10', 10, 'saving_pct', BT.nf1); num('k-p20', 20, 'saving_pct', BT.nf1); num('k-p50', 50, 'saving_pct', BT.nf1);
+
+  // Verdict sentence: which sizes break even at the two reference prices
+  const LOW = 3500, HIGH = 7000;
+  dash.draw('t-verdict', el => {
+    const d = dash.data('sizes');
+    if (d.status !== 'ok') { el.textContent = ''; return; }
+    const rows = d.data.filter(r => r.area === BT.area && r.scenario === S);
+    const okLow = rows.filter(r => +r.breakeven_price_per_kwh >= LOW).map(r => +r.capacity_kwh);
+    const okHigh = rows.filter(r => +r.breakeven_price_per_kwh >= HIGH).map(r => +r.capacity_kwh);
+    const lowTxt = okLow.length ? `only sizes up to ${d3.max(okLow)} kWh pay back` : 'no size pays back';
+    const highTxt = okHigh.length ? `sizes up to ${d3.max(okHigh)} kWh pay back` : 'none do';
+    el.textContent = `Over a 15-year life, at ${BT.nf(LOW)} SEK per installed kWh ${lowTxt}; at ${BT.nf(HIGH)} SEK/kWh ${highTxt}.`;
+  });
+})();
+</script>
+
+<script>
+// Annual saving vs size
+dash.draw('curve', el => {
+  const BT = window.BT, d = dash.data('sizes');
+  if (d.status !== 'ok') return BT.fail(el, d);
+  const series = [['self_use_export', 0, 'Use at home + sell'], ['self_use', 1, 'Use at home only'], ['perfect_foresight', 2, 'Perfect load forecast']]
+    .map(([k, i, lab]) => ({ k, i, lab, rows: d.data.filter(r => r.area === BT.area && r.scenario === k).sort((a, b) => a.capacity_kwh - b.capacity_kwh) }))
+    .filter(s => s.rows.length);
+  el.replaceChildren();
+  const W = el.clientWidth || 400, H = 280;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', `Annual saving in SEK by battery size from 5 to 50 kWh, price area ${BT.area}`);
+  const all = series.flatMap(s => s.rows);
+  const y = d3.scaleLinear().domain([0, d3.max(all, r => +r.saving) * 1.08]).nice();
+  const ml = BT.textW(svg, y.ticks(5).map(BT.nf)) + 10;
+  const m = { l: ml, r: 12, t: 8, b: 34 };
+  const x = d3.scaleLinear().domain([0, 50]).range([m.l, W - m.r]);
+  y.range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 380 ? 5 : 10).tickFormat(v => v));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(BT.nf));
+  svg.append('text').attr('class', 'reflab').attr('x', W - m.r).attr('y', H - 2).attr('text-anchor', 'end').text('Battery size (kWh)');
+  const line = d3.line().x(r => x(+r.capacity_kwh)).y(r => y(+r.saving));
+  series.slice().reverse().forEach(s => {
+    const c = BT.color(s.i);
+    svg.append('path').datum([{ capacity_kwh: 0, saving: 0 }, ...s.rows]).attr('fill', 'none').attr('d', line)
+      .style('stroke', c).attr('stroke-width', s.i === 0 ? 2.5 : 1.5).attr('stroke-dasharray', s.i === 2 ? '4 3' : null);
+    if (s.i === 0) svg.append('g').selectAll('circle').data(s.rows).join('circle')
+      .attr('cx', r => x(+r.capacity_kwh)).attr('cy', r => y(+r.saving)).attr('r', 3.5).style('fill', c);
+  });
+  const tip = BT.tip(el);
+  svg.append('rect').attr('x', m.l).attr('y', m.t).attr('width', W - m.l - m.r).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('mousemove', ev => {
+      const [px] = d3.pointer(ev);
+      const cap = Math.min(50, Math.max(5, Math.round(x.invert(px) / 5) * 5));
+      const lines = series.map(s => { const r = s.rows.find(q => +q.capacity_kwh === cap); return r ? `${s.lab}: ${BT.nf(r.saving)} SEK/yr` : null; }).filter(Boolean);
+      tip.show(ev, `${cap} kWh`, lines);
+    }).on('mouseleave', () => tip.hide());
+});
+
+// Break-even installed price per kWh
+dash.draw('breakeven', el => {
+  const BT = window.BT, d = dash.data('sizes');
+  if (d.status !== 'ok') return BT.fail(el, d);
+  const rows = d.data.filter(r => r.area === BT.area && r.scenario === 'self_use_export').sort((a, b) => a.capacity_kwh - b.capacity_kwh);
+  const LOW = 3500, HIGH = 7000;
+  el.replaceChildren();
+  const W = el.clientWidth || 400, H = 280;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', `Break-even installed battery price per kWh by size, price area ${BT.area}, compared with 3,500 and 7,000 SEK per kWh`);
+  const y = d3.scaleLinear().domain([0, Math.max(HIGH * 1.08, d3.max(rows, r => +r.breakeven_price_per_kwh) * 1.08)]).nice();
+  const ml = BT.textW(svg, y.ticks(5).map(BT.nf)) + 10;
+  const m = { l: ml, r: 12, t: 8, b: 34 };
+  const x = d3.scaleBand().domain(rows.map(r => +r.capacity_kwh)).range([m.l, W - m.r]).padding(0.25);
+  y.range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(BT.nf));
+  svg.append('text').attr('class', 'reflab').attr('x', W - m.r).attr('y', H - 2).attr('text-anchor', 'end').text('Battery size (kWh)');
+  const tip = BT.tip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', r => x(+r.capacity_kwh)).attr('width', x.bandwidth())
+    .attr('y', r => y(+r.breakeven_price_per_kwh)).attr('height', r => y(0) - y(+r.breakeven_price_per_kwh))
+    .style('fill', r => +r.breakeven_price_per_kwh >= LOW ? BT.color(0) : 'var(--cds-chart-muted)')
+    .on('mousemove', (ev, r) => tip.show(ev, `${r.capacity_kwh} kWh`, [`Break-even: ${BT.nf(r.breakeven_price_per_kwh)} SEK/kWh`, `Saving: ${BT.nf(r.saving)} SEK/yr`]))
+    .on('mouseleave', () => tip.hide());
+  [[HIGH, 'Typical market price ~7,000'], [LOW, 'With 50 % green deduction ~3,500']].forEach(([v, lab]) => {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(v)).attr('y2', y(v))
+      .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 3');
+    svg.append('text').attr('class', 'reflab').attr('x', W - m.r).attr('y', y(v) - 4).attr('text-anchor', 'end').text(lab);
+  });
+});
+</script>
+
+<script>
+// Hourly pattern
+dash.draw('hourly', el => {
+  const BT = window.BT, d = dash.data('hourly');
+  if (d.status !== 'ok') return BT.fail(el, d);
+  const rows = d.data.slice().sort((a, b) => a.hour - b.hour);
+  el.replaceChildren();
+  const W = el.clientWidth || 400, H = 280;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Average battery charge and discharge per hour of day with average spot price, SE3, 20 kWh battery');
+  const mx = d3.max(rows, r => Math.max(+r.charge_kwh, +r.discharge_kwh)) * 1.1;
+  const y = d3.scaleLinear().domain([-mx, mx]).nice();
+  const y2 = d3.scaleLinear().domain([0, d3.max(rows, r => +r.spot) * 1.15]).nice();
+  const ml = BT.textW(svg, y.ticks(6).map(v => d3.format('.1f')(Math.abs(v)))) + 10;
+  const mr = BT.textW(svg, y2.ticks(5).map(d3.format('.2f'))) + 10;
+  const m = { l: ml, r: mr, t: 8, b: 34 };
+  const x = d3.scaleBand().domain(d3.range(24)).range([m.l, W - m.r]).padding(0.15);
+  y.range([H - m.b, m.t]); y2.range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(d3.range(0, 24, W < 420 ? 6 : 3)).tickFormat(h => `${String(h).padStart(2, '0')}`));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickFormat(v => d3.format('.1f')(Math.abs(v))));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y2).ticks(5).tickFormat(d3.format('.2f')));
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(0)).attr('y2', y(0)).style('stroke', 'var(--cds-chart-axis)');
+  svg.append('text').attr('class', 'reflab').attr('x', m.l + 4).attr('y', m.t + 10).text('↑ charge');
+  svg.append('text').attr('class', 'reflab').attr('x', m.l + 4).attr('y', H - m.b - 6).text('↓ discharge');
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', r => x(+r.hour)).attr('width', x.bandwidth())
+    .attr('y', r => y(+r.charge_kwh)).attr('height', r => y(0) - y(+r.charge_kwh)).style('fill', BT.color(0));
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', r => x(+r.hour)).attr('width', x.bandwidth())
+    .attr('y', y(0)).attr('height', r => y(-r.discharge_kwh) - y(0)).style('fill', BT.color(1));
+  svg.append('path').datum(rows).attr('fill', 'none').style('stroke', BT.color(2)).attr('stroke-width', 2)
+    .attr('d', d3.line().x(r => x(+r.hour) + x.bandwidth() / 2).y(r => y2(+r.spot)));
+  const tip = BT.tip(el);
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', r => x(+r.hour)).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('mousemove', (ev, r) => tip.show(ev, `${String(r.hour).padStart(2, '0')}:00–${String(r.hour + 1).padStart(2, '0')}:00`,
+      [`Charge: ${d3.format('.2f')(r.charge_kwh)} kWh/day`, `Discharge: ${d3.format('.2f')(r.discharge_kwh)} kWh/day`, `Spot: ${d3.format('.2f')(r.spot)} SEK/kWh`, `House load: ${d3.format('.2f')(r.load_kwh)} kWh/day`]))
+    .on('mouseleave', () => tip.hide());
+});
+
+// Monthly savings
+dash.draw('monthly', el => {
+  const BT = window.BT, d = dash.data('monthly');
+  if (d.status !== 'ok') return BT.fail(el, d);
+  const rows = d.data;
+  const keys = [['saving_10', '10 kWh'], ['saving_20', '20 kWh'], ['saving_30', '30 kWh']];
+  el.replaceChildren();
+  const W = el.clientWidth || 400, H = 280;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
+    .attr('role', 'img').attr('aria-label', 'Saving per month in SEK for 10, 20 and 30 kWh batteries in SE3, December 2025 to November 2026');
+  const y = d3.scaleLinear().domain([0, d3.max(rows, r => d3.max(keys, k => +r[k[0]])) * 1.1]).nice();
+  const ml = BT.textW(svg, y.ticks(5).map(BT.nf)) + 10;
+  const m = { l: ml, r: 8, t: 8, b: 34 };
+  const x = d3.scaleBand().domain(rows.map(r => r.month)).range([m.l, W - m.r]).padding(0.2);
+  const xi = d3.scaleBand().domain(keys.map(k => k[0])).range([0, x.bandwidth()]).padding(0.08);
+  y.range([H - m.b, m.t]);
+  svg.append('g').attr('class', 'gridl').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickFormat(s => W < 520 ? s.slice(0, 1) : s.slice(0, 3)));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(BT.nf));
+  const tip = BT.tip(el);
+  const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', r => `translate(${x(r.month)},0)`);
+  keys.forEach(([k], i) => g.append('rect').attr('x', xi(k)).attr('width', xi.bandwidth())
+    .attr('y', r => y(+r[k])).attr('height', r => y(0) - y(+r[k])).style('fill', BT.color(i)));
+  g.append('rect').attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent')
+    .on('mousemove', (ev, r) => tip.show(ev, r.month, keys.map(([k, lab]) => `${lab}: ${BT.nf(r[k])} SEK`)))
+    .on('mouseleave', () => tip.hide());
+});
+
+// Size table
+dash.draw('size-rows', el => {
+  const BT = window.BT, d = dash.data('sizes');
+  el.replaceChildren();
+  if (d.status !== 'ok') return;
+  const S = 'self_use_export';
+  const rows = d.data.filter(r => r.area === BT.area && r.scenario === S).sort((a, b) => a.capacity_kwh - b.capacity_kwh);
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-key', `${r.area},${r.scenario},${r.capacity_kwh}`);
+    const cells = [
+      [r.capacity_kwh, ''], [BT.nf1(r.power_kw), ''], [BT.nf(r.saving), ''], [BT.nf1(r.saving_pct), ''],
+      [BT.nf(r.marginal_saving_per_kwh), ''], [BT.nf(r.full_cycles), ''], [BT.nf1(r.years_to_10000_cycles), ''],
+      [BT.nf(r.breakeven_price_per_kwh), +r.breakeven_price_per_kwh >= 3500 ? 'good' : 'bad'],
+      [BT.nf1(r.payback_p3500), ''], [BT.nf1(r.payback_p7000), '']
+    ];
+    cells.forEach(([v, cls]) => { const td = document.createElement('td'); td.textContent = v; if (cls) td.className = cls; tr.appendChild(td); });
+    el.appendChild(tr);
+  });
+});
+</script>

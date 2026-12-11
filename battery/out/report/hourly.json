@@ -1,0 +1,184 @@
+{
+ "rows": [
+  {
+   "hour": 0,
+   "charge_kwh": 0.762,
+   "discharge_kwh": 0.178,
+   "load_kwh": 2.326,
+   "spot": 0.709
+  },
+  {
+   "hour": 1,
+   "charge_kwh": 1.002,
+   "discharge_kwh": 0.09,
+   "load_kwh": 2.292,
+   "spot": 0.67
+  },
+  {
+   "hour": 2,
+   "charge_kwh": 1.331,
+   "discharge_kwh": 0.074,
+   "load_kwh": 2.328,
+   "spot": 0.648
+  },
+  {
+   "hour": 3,
+   "charge_kwh": 1.874,
+   "discharge_kwh": 0.073,
+   "load_kwh": 2.348,
+   "spot": 0.643
+  },
+  {
+   "hour": 4,
+   "charge_kwh": 1.808,
+   "discharge_kwh": 0.098,
+   "load_kwh": 2.362,
+   "spot": 0.654
+  },
+  {
+   "hour": 5,
+   "charge_kwh": 1.047,
+   "discharge_kwh": 0.294,
+   "load_kwh": 2.514,
+   "spot": 0.716
+  },
+  {
+   "hour": 6,
+   "charge_kwh": 0.401,
+   "discharge_kwh": 0.877,
+   "load_kwh": 2.949,
+   "spot": 0.873
+  },
+  {
+   "hour": 7,
+   "charge_kwh": 0.134,
+   "discharge_kwh": 1.637,
+   "load_kwh": 3.512,
+   "spot": 1.028
+  },
+  {
+   "hour": 8,
+   "charge_kwh": 0.094,
+   "discharge_kwh": 1.779,
+   "load_kwh": 3.431,
+   "spot": 1.049
+  },
+  {
+   "hour": 9,
+   "charge_kwh": 0.203,
+   "discharge_kwh": 1.094,
+   "load_kwh": 2.875,
+   "spot": 0.933
+  },
+  {
+   "hour": 10,
+   "charge_kwh": 0.423,
+   "discharge_kwh": 0.549,
+   "load_kwh": 2.634,
+   "spot": 0.816
+  },
+  {
+   "hour": 11,
+   "charge_kwh": 0.625,
+   "discharge_kwh": 0.218,
+   "load_kwh": 2.565,
+   "spot": 0.733
+  },
+  {
+   "hour": 12,
+   "charge_kwh": 1.6,
+   "discharge_kwh": 0.1,
+   "load_kwh": 2.669,
+   "spot": 0.68
+  },
+  {
+   "hour": 13,
+   "charge_kwh": 2.721,
+   "discharge_kwh": 0.072,
+   "load_kwh": 2.486,
+   "spot": 0.659
+  },
+  {
+   "hour": 14,
+   "charge_kwh": 2.554,
+   "discharge_kwh": 0.133,
+   "load_kwh": 2.481,
+   "spot": 0.676
+  },
+  {
+   "hour": 15,
+   "charge_kwh": 1.413,
+   "discharge_kwh": 0.425,
+   "load_kwh": 2.651,
+   "spot": 0.758
+  },
+  {
+   "hour": 16,
+   "charge_kwh": 0.647,
+   "discharge_kwh": 1.025,
+   "load_kwh": 2.99,
+   "spot": 0.879
+  },
+  {
+   "hour": 17,
+   "charge_kwh": 0.218,
+   "discharge_kwh": 1.993,
+   "load_kwh": 3.492,
+   "spot": 1.047
+  },
+  {
+   "hour": 18,
+   "charge_kwh": 0.056,
+   "discharge_kwh": 2.432,
+   "load_kwh": 3.843,
+   "spot": 1.157
+  },
+  {
+   "hour": 19,
+   "charge_kwh": 0.021,
+   "discharge_kwh": 2.144,
+   "load_kwh": 3.736,
+   "spot": 1.168
+  },
+  {
+   "hour": 20,
+   "charge_kwh": 0.072,
+   "discharge_kwh": 1.52,
+   "load_kwh": 3.477,
+   "spot": 1.096
+  },
+  {
+   "hour": 21,
+   "charge_kwh": 0.144,
+   "discharge_kwh": 1.024,
+   "load_kwh": 3.213,
+   "spot": 0.988
+  },
+  {
+   "hour": 22,
+   "charge_kwh": 0.355,
+   "discharge_kwh": 0.579,
+   "load_kwh": 2.795,
+   "spot": 0.869
+  },
+  {
+   "hour": 23,
+   "charge_kwh": 1.185,
+   "discharge_kwh": 0.263,
+   "load_kwh": 2.524,
+   "spot": 0.752
+  }
+ ],
+ "meta": [
+  {
+   "label": "What",
+   "value": "SE3, 20 kWh / 10 kW battery, self-use + export: average kWh per day in each local hour, and average spot price (SEK/kWh excl. VAT)"
+  },
+  {
+   "label": "build_report_data.py",
+   "value": "\"\"\"Turn simulation output into the report's data files (JSON {rows, meta}).\n\nEconomics: installed price per kWh scenarios, 15-year life, 3 % discount rate,\nsavings fading 1.5 %/year with battery capacity.\n\"\"\"\nimport json\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\n\nHERE = Path(__file__).parent\nOUT = HERE / \"out\"\nREPORT = OUT / \"report\"\nREPORT.mkdir(exist_ok=True)\n\nLIFE_YEARS, DISCOUNT, FADE = 15, 0.03, 0.015\nPRICES = {\"p3500\": 3500, \"p5000\": 5000, \"p7000\": 7000}  # installed SEK per kWh incl. VAT\nPVF = sum((1 - FADE) ** (t - 1) / (1 + DISCOUNT) ** t for t in range(1, LIFE_YEARS + 1))\n\n\ndef code_meta(*names):\n    return [{\"label\": n, \"value\": (HERE / n).read_text(), \"type\": \"code\", \"lang\": \"python\"} for n in names]\n\n\ndef write(name, rows, meta):\n    (REPORT / name).write_text(json.dumps({\"rows\": rows, \"meta\": meta}, indent=1))\n\n\nres = pd.read_csv(OUT / \"results.csv\")\nres = res.sort_values([\"area\", \"scenario\", \"capacity_kwh\"])\nrows = []\nfor (area, scen), g in res.groupby([\"area\", \"scenario\"]):\n    prev_s, prev_c = 0.0, 0.0\n    for _, r in g.iterrows():\n        cap = int(r.capacity_kwh)\n        row = {\n            \"area\": area, \"scenario\": scen, \"capacity_kwh\": cap,\n            \"power_kw\": round(float(r.power_kw), 1),\n            \"baseline_cost\": int(round(r.baseline_cost)),\n            \"saving\": int(round(r.saving)),\n            \"saving_pct\": round(100 * r.saving / r.baseline_cost, 1),\n            \"marginal_saving_per_kwh\": int(round((r.saving - prev_s) / (cap - prev_c))),\n            \"full_cycles\": int(round(r.full_cycles)),\n            \"years_to_10000_cycles\": round(10000 / r.full_cycles, 1),\n            \"exported_kwh\": int(round(r.exported_kwh)),\n            \"breakeven_price_per_kwh\": int(round(r.saving * PVF / cap, -1)),\n        }\n        for k, p in PRICES.items():\n            cost = p * cap\n            row[f\"invest_{k}\"] = cost\n            row[f\"payback_{k}\"] = round(cost / r.saving, 1)\n            row[f\"npv_{k}\"] = int(round(r.saving * PVF - cost))\n        rows.append(row)\n        prev_s, prev_c = r.saving, cap\nwrite(\"sizes.json\", rows, [\n    {\"label\": \"Economics\", \"value\": f\"Installed price per kWh: {list(PRICES.values())} SEK; life {LIFE_YEARS} y; \"\n                                    f\"discount {DISCOUNT:.0%}; saving fade {FADE:.1%}/y; PV factor {PVF:.2f}\"},\n    {\"label\": \"Input\", \"value\": \"out/results.csv from run_analysis.py (prices: elprisetjustnu.se, 2025-12-01..2026-11-30)\"},\n    *code_meta(\"build_report_data.py\", \"run_analysis.py\", \"model.py\"),\n])\n\n# hourly profile of the 20 kWh SE3 battery\nd = pd.read_csv(OUT / \"dispatch_SE3_20kWh.csv\", index_col=0)\nd.index = pd.to_datetime(d.index, utc=True).tz_convert(\"Europe/Stockholm\")\nndays = d.index.normalize().nunique()\nh = d.index.hour\nprof = pd.DataFrame({\n    \"charge_kwh\": d.charge.groupby(h).sum() / ndays,\n    \"discharge_kwh\": d.discharge.groupby(h).sum() / ndays,\n    \"load_kwh\": d.load.groupby(h).sum() / ndays,\n    \"spot\": d.spot.groupby(h).mean(),\n})\nwrite(\"hourly.json\", [{\"hour\": int(i), **{k: round(float(v), 3) for k, v in r.items()}} for i, r in prof.iterrows()], [\n    {\"label\": \"What\", \"value\": \"SE3, 20 kWh / 10 kW battery, self-use + export: average kWh per day in each local hour, and average spot price (SEK/kWh excl. VAT)\"},\n    *code_meta(\"build_report_data.py\"),\n])\n\n# monthly savings, SE3 self-use\nm = pd.read_csv(OUT / \"monthly.csv\")\nm = m[(m.area == \"SE3\") & (m.scenario == \"self_use\") & (m.capacity_kwh.isin([10, 20, 30]))]\nnames = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\"]\nmrows = []\norder = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]\nfor mo in order:\n    r = {\"month\": names[mo - 1] + (\" 2025\" if mo == 12 else \" 2026\"), \"month_num\": mo}\n    for cap in [10, 20, 30]:\n        r[f\"saving_{cap}\"] = int(round(m[(m.month == mo) & (m.capacity_kwh == cap)].saving.sum()))\n    mrows.append(r)\nwrite(\"monthly.json\", mrows, [\n    {\"label\": \"What\", \"value\": \"SE3, self-use only: saving per month (SEK incl. VAT) for 10, 20 and 30 kWh\"},\n    *code_meta(\"build_report_data.py\"),\n])\n\n# price-area summary\nstats = json.loads((OUT / \"stats.json\").read_text())\narows = []\nfor a in [\"SE1\", \"SE2\", \"SE3\", \"SE4\"]:\n    arows.append({\"area\": a, \"mean_spot\": round(stats[a][\"mean_spot\"], 3),\n                  \"mean_daily_spread\": round(stats[a][\"mean_daily_spread\"], 3)})\nwrite(\"areas.json\", arows, [\n    {\"label\": \"What\", \"value\": \"Mean 15-min spot price and mean daily max-min spread, SEK/kWh excl. VAT, 2025-12-01..2026-11-30\"},\n    *code_meta(\"run_analysis.py\"),\n])\nprint(\"PVF\", round(PVF, 2))\nprint(pd.DataFrame(rows).query(\"area=='SE3' and scenario=='self_use_export'\")\n      [[\"capacity_kwh\", \"saving\", \"marginal_saving_per_kwh\", \"breakeven_price_per_kwh\", \"payback_p3500\", \"npv_p3500\", \"npv_p5000\", \"npv_p7000\", \"years_to_10000_cycles\"]].to_string())\n",
+   "type": "code",
+   "lang": "python"
+  }
+ ]
+}

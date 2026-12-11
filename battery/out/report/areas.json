@@ -1,0 +1,36 @@
+{
+ "rows": [
+  {
+   "area": "SE1",
+   "mean_spot": 0.457,
+   "mean_daily_spread": 0.657
+  },
+  {
+   "area": "SE2",
+   "mean_spot": 0.473,
+   "mean_daily_spread": 0.689
+  },
+  {
+   "area": "SE3",
+   "mean_spot": 0.842,
+   "mean_daily_spread": 1.116
+  },
+  {
+   "area": "SE4",
+   "mean_spot": 1.121,
+   "mean_daily_spread": 1.519
+  }
+ ],
+ "meta": [
+  {
+   "label": "What",
+   "value": "Mean 15-min spot price and mean daily max-min spread, SEK/kWh excl. VAT, 2025-12-01..2026-11-30"
+  },
+  {
+   "label": "run_analysis.py",
+   "value": "\"\"\"Sweep battery sizes x price areas x scenarios and write results to out/.\"\"\"\nfrom __future__ import annotations\n\nimport json\nfrom concurrent.futures import ProcessPoolExecutor\nfrom dataclasses import replace\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\n\nfrom model import Battery, Scenario, build_load, load_prices, simulate\n\nOUT = Path(__file__).parent / \"out\"\nSIZES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]\nAREAS = [\"SE1\", \"SE2\", \"SE3\", \"SE4\"]\nMAIN_AREA = \"SE3\"\n\nSCENARIOS = {\n    \"self_use\": dict(scn=Scenario(allow_export=False), wear=0.10),\n    \"self_use_export\": dict(scn=Scenario(allow_export=True), wear=0.10),\n    \"perfect_foresight\": dict(scn=Scenario(allow_export=True, perfect_load_forecast=True), wear=0.10),\n    \"export_wear0\": dict(scn=Scenario(allow_export=True), wear=0.0),\n    \"export_wear25\": dict(scn=Scenario(allow_export=True), wear=0.25),\n}\n\n\ndef job(args):\n    area, scen_name, size, keep = args\n    prices = load_prices(area)\n    load = build_load(prices.index)\n    cfg = SCENARIOS[scen_name]\n    bat = Battery(capacity_kwh=size, wear_cost=cfg[\"wear\"])\n    r = simulate(prices, load, bat, cfg[\"scn\"], keep_series=keep)\n    r.update(area=area, scenario=scen_name)\n    return r\n\n\ndef main():\n    OUT.mkdir(exist_ok=True)\n    jobs = []\n    for area in AREAS:\n        for s in [\"self_use\", \"self_use_export\"]:\n            jobs += [(area, s, size, area == MAIN_AREA and size == 20 and s == \"self_use_export\")\n                     for size in SIZES]\n    for s in [\"perfect_foresight\", \"export_wear0\", \"export_wear25\"]:\n        jobs += [(MAIN_AREA, s, size, False) for size in SIZES]\n\n    with ProcessPoolExecutor() as ex:\n        results = list(ex.map(job, jobs))\n\n    rows, monthly = [], []\n    for r in results:\n        if \"series\" in r:\n            r.pop(\"series\").to_csv(OUT / \"dispatch_SE3_20kWh.csv\")\n        m = r.pop(\"monthly_saving\")\n        monthly += [dict(area=r[\"area\"], scenario=r[\"scenario\"], capacity_kwh=r[\"capacity_kwh\"],\n                         month=k, saving=v) for k, v in m.items()]\n        rows.append(r)\n    res = pd.DataFrame(rows)\n    res.to_csv(OUT / \"results.csv\", index=False)\n    pd.DataFrame(monthly).to_csv(OUT / \"monthly.csv\", index=False)\n\n    # context: price + load stats\n    prices = load_prices(MAIN_AREA)\n    load = build_load(prices.index)\n    local = prices.index.tz_convert(\"Europe/Stockholm\")\n    daily = prices[\"sek_per_kwh\"].groupby(local.date).agg([\"min\", \"max\", \"mean\"])\n    daily[\"spread\"] = daily[\"max\"] - daily[\"min\"]\n    stats = {\n        \"period\": [str(local.min()), str(local.max())],\n        \"n_steps\": len(prices),\n        \"load_total_kwh\": float(load.sum()),\n        \"base_kwh_per_day\": float(load.attrs[\"base_kwh_per_day\"]),\n        \"load_by_month_kwh_per_day\": load.groupby(local.month).sum()\n            .div(pd.Series(local.date, index=local).groupby(local.month).nunique()).round(1).to_dict(),\n    }\n    for area in AREAS:\n        p = load_prices(area)\n        loc = p.index.tz_convert(\"Europe/Stockholm\")\n        d = p[\"sek_per_kwh\"].groupby(loc.date).agg([\"min\", \"max\", \"mean\"])\n        stats[area] = {\n            \"mean_spot\": float(p[\"sek_per_kwh\"].mean()),\n            \"mean_daily_spread\": float((d[\"max\"] - d[\"min\"]).mean()),\n            \"monthly_spread\": (d[\"max\"] - d[\"min\"]).groupby(pd.to_datetime(d.index).month).mean().round(3).to_dict(),\n        }\n    (OUT / \"stats.json\").write_text(json.dumps(stats, indent=2, default=str))\n    pd.set_option(\"display.width\", 200)\n    print(res[[\"area\", \"scenario\", \"capacity_kwh\", \"power_kw\", \"baseline_cost\", \"saving\",\n               \"full_cycles\", \"exported_kwh\"]].round(1).to_string())\n    print(json.dumps(stats, indent=1, default=str)[:3000])\n\n\nif __name__ == \"__main__\":\n    main()\n",
+   "type": "code",
+   "lang": "python"
+  }
+ ]
+}
